@@ -1,0 +1,2104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Variety Traders - Advanced Door Calculator</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/4.1.1/tesseract.min.js"></script>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #1e40af;
+            --accent: #3b82f6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --light: #f8fafc;
+            --dark: #1e293b;
+            --card-bg: #ffffff;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            --border-radius: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+            color: var(--dark);
+            line-height: 1.6;
+            padding: 10px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 20px;
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, var(--primary), var(--success));
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-size: 28px;
+            font-weight: 800;
+            color: var(--primary);
+            margin-bottom: 10px;
+        }
+        /* ensure logo background is transparent if PNG has one */
+        .company-logo {
+            background: transparent !important;
+            display: inline-block;
+        }
+
+        .subtitle {
+            color: #64748b;
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .location {
+            background: var(--light);
+            padding: 8px 16px;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: 14px;
+            color: var(--secondary);
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .card-title {
+            font-size: 18px;
+            margin-bottom: 15px;
+            color: var(--secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: var(--dark);
+            font-size: 14px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+            background: #f8fafc;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--accent);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+            background: white;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--secondary);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-success {
+            background: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover:not(:disabled) {
+            background: #059669;
+            transform: translateY(-2px);
+        }
+
+        .btn-warning {
+            background: var(--warning);
+            color: white;
+        }
+
+        .btn-warning:hover:not(:disabled) {
+            background: #d97706;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+
+        .btn-info {
+            background: #0ea5e9;
+            color: white;
+        }
+
+        .btn-info:hover:not(:disabled) {
+            background: #0284c7;
+            transform: translateY(-2px);
+        }
+
+        .btn-small {
+            padding: 6px 12px;
+            font-size: 12px;
+            margin: 0 2px;
+        }
+
+        .btn-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .order-display {
+            background: #f0f9ff;
+            border: 2px dashed var(--accent);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .order-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            background: white;
+            border-radius: 6px;
+            margin-bottom: 8px;
+        }
+
+        .order-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .order-item-details {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .order-item-actions {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        .uploaded-image {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 6px;
+            border: 2px solid #e2e8f0;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .uploaded-image:hover {
+            border-color: var(--primary);
+            transform: scale(1.05);
+        }
+
+        .cost-breakdown {
+            background: #f8fafc;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .cost-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 5px 0;
+            font-size: 14px;
+        }
+
+        .cost-item.total {
+            border-top: 2px solid var(--primary);
+            margin-top: 10px;
+            padding-top: 10px;
+            font-weight: 700;
+            font-size: 16px;
+            color: var(--primary);
+        }
+
+        .cost-item.selling-price {
+            background: var(--success);
+            color: white;
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 10px;
+            font-weight: 700;
+            font-size: 18px;
+        }
+
+        .info-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            background: #dbeafe;
+            color: var(--primary);
+            border-radius: 12px;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .alert {
+            padding: 12px;
+            border-radius: 8px;
+            margin: 10px 0;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+            min-width: 300px;
+            box-shadow: var(--shadow);
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+            border: 1px solid #a7f3d0;
+        }
+
+        .alert-warning {
+            background: #fef3c7;
+            color: #92400e;
+            border: 1px solid #fde68a;
+        }
+
+        .alert-danger {
+            background: #fee2e2;
+            color: #dc2626;
+            border: 1px solid #fecaca;
+        }
+
+        .preview-section {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .invoice-preview, .workorder-preview {
+            background: white;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 20px;
+        }
+
+        .invoice-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .company-info {
+            flex: 1;
+            display: flex;
+            align-items: center;
+        }
+
+        .company-tagline {
+            color: #64748b;
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .invoice-meta {
+            text-align: right;
+            flex: 1;
+        }
+
+        .invoice-number {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 10px;
+        }
+
+        .invoice-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .invoice-table th {
+            background: var(--primary);
+            color: white;
+            text-align: left;
+            padding: 12px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .invoice-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            background: white;
+            font-size: 14px;
+        }
+
+        .invoice-table tr:nth-child(even) td {
+            background: #f8fafc;
+        }
+
+        .total-row td {
+            background: #dbeafe !important;
+            font-weight: 700;
+        }
+
+        .grand-total td {
+            background: var(--success) !important;
+            color: white;
+            font-weight: 800;
+            font-size: 16px;
+        }
+
+        .work-order-section {
+            margin: 20px 0;
+            padding: 15px;
+            background: #f8fafc;
+            border-radius: 8px;
+            border-left: 4px solid var(--warning);
+        }
+
+        .work-order-title {
+            font-weight: 700;
+            color: var(--warning);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .order-type-selector {
+            background: #e0f7fa;
+            border: 2px solid #00acc1;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .order-type-title {
+            color: #00695c;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .rates-config {
+            background: #fff3e0;
+            border: 2px solid #ff9800;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .rates-title {
+            color: #e65100;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .whatsapp-parser {
+            background: #dcfce7;
+            border: 2px solid #16a34a;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .parser-title {
+            color: #15803d;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .quick-parse {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .quick-parse input {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .image-upload {
+            background: #fef3c7;
+            border: 2px solid #f59e0b;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+        }
+
+        .image-upload-title {
+            color: #92400e;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .upload-area {
+            border: 2px dashed #d97706;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .upload-area:hover {
+            background: #fffbeb;
+            border-color: #f59e0b;
+        }
+
+        .upload-area.dragover {
+            background: #fef3c7;
+            border-color: #f59e0b;
+        }
+
+        .quick-entry {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr auto;
+            gap: 10px;
+            align-items: end;
+            margin-top: 15px;
+        }
+
+        .quick-entry input {
+            padding: 10px;
+            font-size: 18px;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .quick-entry input:focus {
+            background: #fff;
+            border-color: var(--success);
+        }
+
+        .edit-mode {
+            background: #fef3c7 !important;
+            border: 2px solid #f59e0b !important;
+        }
+
+        .edit-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 8px;
+            margin-top: 8px;
+            width: 100%;
+        }
+
+        .edit-inputs input {
+            padding: 6px;
+            font-size: 14px;
+            border: 1px solid #d97706;
+            border-radius: 4px;
+        }
+
+        .loading {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .spinner {
+            width: 20px;
+            height: 20px;
+            border: 2px solid #e2e8f0;
+            border-top: 2px solid var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+        }
+
+        .modal-content {
+            position: relative;
+            margin: 5% auto;
+            padding: 20px;
+            width: 90%;
+            max-width: 800px;
+            background: white;
+            border-radius: var(--border-radius);
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .close {
+            position: absolute;
+            right: 15px;
+            top: 15px;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #aaa;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        @media (max-width: 768px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .invoice-header {
+                flex-direction: column;
+                justify-content: center;
+                gap: 20px;
+            }
+            
+            .invoice-meta {
+                text-align: left;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .logo {
+                font-size: 24px;
+            }
+
+            .order-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+
+            .order-item-details {
+                width: 100%;
+            }
+
+            .order-item-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+
+            .quick-parse {
+                flex-direction: column;
+            }
+
+            .quick-parse input {
+                width: 100%;
+            }
+
+            .quick-entry {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+
+            .alert {
+                position: relative;
+                top: auto;
+                right: auto;
+                margin: 10px 0;
+                min-width: auto;
+            }
+        }
+
+        @media print {
+            @page {
+                margin: 0.5in;
+                size: A4;
+            }
+            
+            body {
+                background: white !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+                padding: 0 !important;
+            }
+            
+            .container {
+                padding: 0 !important;
+                margin: 0 auto;
+            }
+            
+            .no-print {
+                display: none !important;
+            }
+
+            /* Hide cost breakdown when printing invoice or work order */
+            #costBreakdown {
+                display: none !important;
+            }
+            
+            .invoice-preview, .workorder-preview {
+                box-shadow: none !important;
+                border: none !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                page-break-inside: avoid;
+            }
+            
+            .invoice-table {
+                page-break-inside: avoid;
+            }
+            
+            .work-order-section {
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header no-print">
+            <div class="logo">
+                <!-- display only logo image -->
+                <img class="company-logo" src="logo.png" alt="Company Logo" style="height:40px; vertical-align:middle;">
+            </div>
+            <div class="subtitle">Production Ready Door Calculator with OCR & Dynamic Pricing</div>
+            <div class="location">📍 Bhiwandi, Maharashtra</div>
+        </div>
+
+        <!-- Order Type Selection -->
+        <div class="card no-print">
+            <div class="order-type-selector">
+                <div class="order-type-title">
+                    <i class="fas fa-list-alt"></i>
+                    Order Type Selection
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="orderType">Order Type</label>
+                        <select id="orderType" onchange="toggleOrderType()">
+                            <option value="regular">Regular Order (Mixed Door Print)</option>
+                            <option value="custom">Custom Order (Specify Design Numbers)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+        <!-- WhatsApp Order Parser -->
+        <div class="card no-print">
+            <div class="whatsapp-parser">
+                <div class="parser-title">
+                    <i class="fab fa-whatsapp"></i>
+                    WhatsApp Order Quick Entry
+                </div>
+                <div class="quick-entry">
+                    <div class="form-group">
+                        <label for="waWidth">Width</label>
+                        <input type="number" id="waWidth" placeholder="30" maxlength="2" min="20" max="50" 
+                            oninput="waAutoAdvance(this, 'waHeight')" onkeydown="waKeydown(event, 'waHeight')" style="text-align: center; font-size: 18px; font-weight: 600;">
+                    </div>
+                    <div class="form-group">
+                        <label for="waHeight">Height</label>
+                        <input type="number" id="waHeight" placeholder="72" maxlength="2" min="60" max="90" 
+                            oninput="waAutoAdvance(this, 'waQuantity')" onkeydown="waKeydown(event, 'waQuantity')" style="text-align: center; font-size: 18px; font-weight: 600;">
+                    </div>
+                    <div class="form-group">
+                        <label for="waQuantity">Qty</label>
+                        <input type="number" id="waQuantity" placeholder="1" min="1" value="1" 
+                            onfocus="if(this.value==='1')this.value=''" oninput="waAutoAdvance(this, 'waSellingPrice')" onkeydown="waKeydown(event, 'waSellingPrice')" style="text-align: center; font-size: 18px; font-weight: 600;">
+                    </div>
+                    <div class="form-group">
+                        <label for="waSellingPrice">Price/sqft</label>
+                        <input type="number" id="waSellingPrice" placeholder="00" min="0" value="53" step="0.01" 
+                            oninput="waAutoAdvance(this, 'waCustomCharge')" onkeydown="waKeydown(event, 'waCustomCharge')" style="text-align: center; font-size: 18px; font-weight: 600;">
+                    </div>
+                    <div class="form-group">
+                        <label for="waCustomCharge">Custom ₹</label>
+                        <input type="number" id="waCustomCharge" placeholder="0" min="0" value="0" step="0.01" 
+                            oninput="waAutoAdvance(this, 'waNote')" onkeydown="waKeydown(event, 'waNote')" style="text-align: center; font-size: 18px; font-weight: 600;">
+                    </div>
+                    <div class="form-group">
+                        <label for="waNote">Note</label>
+                        <input type="text" id="waNote" placeholder="Optional note" onkeydown="waKeydown(event, null)" style="text-align: center; font-size: 16px;">
+                    </div>
+                    <div class="form-group">
+                        <button class="btn btn-success" onclick="waAddEntry()" style="margin-top: 25px;">
+                            <i class="fas fa-plus"></i> Add
+                        </button>
+                    </div>
+                </div>
+                <div class="info-badge">Enter width (2 chars), height (2 chars), quantity - auto-advances between fields</div>
+            </div>
+        </div>
+
+        <!-- Customer Information -->
+        <div class="card no-print">
+            <h2 class="card-title"><i class="fas fa-user"></i> Customer Information</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="customerName">Customer Name *</label>
+                    <input type="text" id="customerName" placeholder="Enter customer name" required>
+                </div>
+                <div class="form-group">
+                    <label for="customerPhone">Phone Number *</label>
+                    <input type="tel" id="customerPhone" placeholder="Enter phone number" required>
+                </div>
+                <div class="form-group">
+                    <label for="orderDate">Order Date</label>
+                    <input type="date" id="orderDate">
+                </div>
+                <div class="form-group">
+                    <label for="customerAddress">Customer Address</label>
+                    <input type="text" id="customerAddress" placeholder="Enter delivery address">
+                </div>
+                <div class="form-group">
+                    <label for="oldBalance">Old Balance (if any)</label>
+                    <input type="number" id="oldBalance" placeholder="Enter outstanding balance from previous orders" value="0" step="0.01" oninput="updateCalculations()">
+                </div>
+            </div>
+        </div>
+
+        <!-- Rates Configuration -->
+        <div class="card no-print">
+            <div class="rates-config">
+                <div class="rates-title">
+                    <i class="fas fa-calculator"></i>
+                    Rates Configuration (Dynamic Calculation)
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="doorTypeRate">Door Type & Rate (₹/sqft)</label>
+                        <input type="number" id="doorTypeRate" placeholder="53, 65, 75..." value="53" step="0.01" oninput="updateCalculations()">
+                        <div class="info-badge">Variable rate based on door type</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="laborRateDouble">Labor Rate - Double Side (₹/door)</label>
+                        <input type="number" id="laborRateDouble" placeholder="100" value="100" step="1" oninput="updateCalculations()">
+                    </div>
+                    <div class="form-group">
+                        <label for="laborRateSingle">Labor Rate - Single Side (₹/door)</label>
+                        <input type="number" id="laborRateSingle" placeholder="70" value="70" step="1" oninput="updateCalculations()">
+                    </div>
+                    <div class="form-group">
+                        <label for="loadingUnloadingRate">Loading/Unloading (₹/door)</label>
+                        <input type="number" id="loadingUnloadingRate" placeholder="5" value="5" step="0.5" oninput="updateCalculations()">
+                    </div>
+                </div>
+                
+                <h4 style="margin: 20px 0 10px 0; color: var(--secondary);">Material Rates & Consumption</h4>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="resinRatePerLiter">Resin Rate (₹/liter)</label>
+                        <input type="number" id="resinRatePerLiter" placeholder="25" value="25" step="0.01" oninput="updateCalculations()">
+                    </div>
+                    <div class="form-group">
+                        <label for="cobaltPercentage">Cobalt 6% (₹/liter)</label>
+                        <input type="number" id="cobaltPercentage" placeholder="200" value="200" step="0.01" oninput="updateCalculations()">
+                        <div class="info-badge">1% of resin volume</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="hardenerPercentage">Hardener 2% (₹/liter)</label>
+                        <input type="number" id="hardenerPercentage" placeholder="220" value="220" step="0.01" oninput="updateCalculations()">
+                        <div class="info-badge">2% of resin volume</div>
+                    </div>
+                    <div class="form-group">
+                        <label for="frontPrintRate">Front Side Print (₹/door)</label>
+                        <input type="number" id="frontPrintRate" placeholder="65" value="65" step="0.01" oninput="updateCalculations()">
+                    </div>
+                    <div class="form-group">
+                        <label for="backPaperRate">Back Side Paper Roll (₹/door)</label>
+                        <input type="number" id="backPaperRate" placeholder="30" value="30" step="0.01" oninput="updateCalculations()">
+                        <div class="info-badge">Only for double side doors</div>
+                    </div>
+                </div>
+
+                <h4 style="margin: 20px 0 10px 0; color: var(--secondary);">Resin Consumption</h4>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="resinDoubleSide">Resin - Double Side (liters/door)</label>
+                        <input type="number" id="resinDoubleSide" placeholder="3" value="3" step="0.1" oninput="updateCalculations()">
+                    </div>
+                    <div class="form-group">
+                        <label for="resinSingleSide">Resin - Single Side (liters/door)</label>
+                        <input type="number" id="resinSingleSide" placeholder="1.5" value="1.5" step="0.1" oninput="updateCalculations()">
+                    </div>
+                </div>
+
+                <h4 style="margin: 20px 0 10px 0; color: var(--secondary);">Additional Charges</h4>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="transportationCharges">Transportation Charges (₹)</label>
+                        <input type="number" id="transportationCharges" placeholder="0" value="0" step="0.01" oninput="updateCalculations()">
+                        <div class="info-badge">Fixed transportation amount</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Door Specifications -->
+        <div class="card no-print">
+            <h2 class="card-title"><i class="fas fa-cog"></i> Door Specifications</h2>
+            <div class="form-grid">
+                <div class="form-group">
+                    <label for="sideType">Side Type</label>
+                    <select id="sideType" onchange="updateCalculations()">
+                        <option value="double">Double Side</option>
+                        <option value="single">Single Side</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="sellingPrice">Selling Price (₹/sqft)</label>
+                    <input type="number" id="sellingPrice" placeholder="Enter selling price per sqft" step="1" oninput="updateCalculations()">
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Entry -->
+        <div class="card no-print">
+            <h2 class="card-title"><i class="fas fa-plus-circle"></i> Quick Door Entry</h2>
+            <div class="quick-entry">
+                <div class="form-group">
+                    <label for="quickWidth">Width (inches)</label>
+                    <input type="number" id="quickWidth" placeholder="30" step="0.5" oninput="handleQuickInput(this, 'quickHeight')" onkeydown="handleQuickKeydown(event, 'quickHeight')">
+                </div>
+                <div class="form-group">
+                    <label for="quickHeight">Height (inches)</label>
+                    <input type="number" id="quickHeight" placeholder="72" step="0.5" oninput="handleQuickInput(this, 'quickQuantity')" onkeydown="handleQuickKeydown(event, 'quickQuantity')">
+                </div>
+                <div class="form-group">
+                    <label for="quickQuantity">Quantity</label>
+                    <input type="number" id="quickQuantity" placeholder="1" min="1" value="1" onfocus="if(this.value==='1')this.value=''" oninput="handleQuickInput(this, 'quickSellingPrice')" onkeydown="handleQuickKeydown(event, 'quickSellingPrice')">
+                </div>
+                <div class="form-group">
+                    <label for="quickSellingPrice">Price/sqft (₹)</label>
+                    <input type="number" id="quickSellingPrice" placeholder="00" min="0" value="53" step="0.01" oninput="handleQuickInput(this, 'quickCustomCharge')" onkeydown="handleQuickKeydown(event, 'quickCustomCharge')">
+                </div>
+                <div class="form-group">
+                    <label for="quickCustomCharge">Custom Charges (₹)</label>
+                    <input type="number" id="quickCustomCharge" placeholder="0" min="0" value="0" step="0.01" oninput="handleQuickInput(this, 'quickNote')" onkeydown="handleQuickKeydown(event, 'quickNote')">
+                </div>
+                <div class="form-group">
+                    <label for="quickNote">Note</label>
+                    <input type="text" id="quickNote" placeholder="Optional note" onkeydown="handleQuickKeydown(event, null)">
+                </div>
+                <div class="form-group">
+                    <button class="btn btn-success" onclick="quickAddDoor()" style="margin-top: 25px;">
+                        <i class="fas fa-plus"></i> Add
+                    </button>
+                </div>
+            </div>
+            <div class="form-group" id="quickDesignGroup" style="display: none;">
+                <label for="quickDesignNumber">Design Number</label>
+                <input type="text" id="quickDesignNumber" placeholder="vt807, vt89, etc.">
+            </div>
+        </div>
+
+        <!-- Order Display -->
+        <div class="card no-print">
+            <h2 class="card-title"><i class="fas fa-list"></i> Order Summary</h2>
+            <div id="orderDisplay" class="order-display">
+                <div style="text-align: center; color: #64748b; padding: 20px;">
+                    No doors added yet. Use WhatsApp parser, quick entry, or manual input above.
+                </div>
+            </div>
+            
+            <div class="btn-group">
+                <button class="btn btn-success" onclick="generateInvoice()">
+                    <i class="fas fa-file-invoice"></i> Generate Professional Invoice
+                </button>
+                <button class="btn btn-warning" onclick="generateWorkOrder()">
+                    <i class="fas fa-hammer"></i> Generate Work Order
+                </button>
+                <button class="btn btn-danger" onclick="clearOrder()">
+                    <i class="fas fa-trash"></i> Clear Order
+                </button>
+            </div>
+        </div>
+
+        <!-- cost breakdown shown separately so it prints even when order card is hidden -->
+        <div id="costBreakdown" class="cost-breakdown" style="display: none;">
+            <!-- Cost breakdown will be populated here -->
+        </div>
+
+        <!-- Preview Section -->
+        <div id="previewSection" class="preview-section">
+            <div id="invoicePreview" class="invoice-preview" style="display: none;">
+                <!-- Invoice content will be generated here -->
+            </div>
+            
+            <div id="workOrderPreview" class="workorder-preview" style="display: none;">
+                <!-- Work order content will be generated here -->
+            </div>
+
+            <div class="btn-group no-print">
+                <button class="btn btn-primary" onclick="printDocument()">
+                    <i class="fas fa-print"></i> Print
+                </button>
+                <button class="btn btn-success" onclick="downloadPDF()">
+                    <i class="fas fa-download"></i> Download PDF
+                </button>
+                <button class="btn btn-info" onclick="downloadJPEG()">
+                    <i class="fas fa-image"></i> Download JPEG (WhatsApp)
+                </button>
+                <button class="btn btn-warning" onclick="shareWhatsApp()">
+                    <i class="fab fa-whatsapp"></i> Share on WhatsApp
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let orderItems = [];
+        let currentOrderType = 'invoice';
+        let orderTypeMode = 'regular';
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('orderDate').value = today;
+            
+            // Load last selling price from localStorage
+            const lastPrice = localStorage.getItem('lastSellingPrice');
+            if (lastPrice) {
+                document.getElementById('quickSellingPrice').value = lastPrice;
+                document.getElementById('waSellingPrice').value = lastPrice;
+            }
+
+            // preload logo as data URL so it renders in canvas/pdf
+            fetch('logo.png')
+                .then(res => res.blob())
+                .then(blob => {
+                    const reader = new FileReader();
+                    reader.onload = () => {
+                        document.querySelectorAll('.company-logo').forEach(img => {
+                            img.src = reader.result;
+                        });
+                    };
+                    reader.readAsDataURL(blob);
+                })
+                .catch(err => console.warn('Logo preload failed', err));
+        });
+
+
+
+        // Extract dimensions from text
+        function extractDimensionsFromText(text) {
+            const dimensions = [];
+
+            // log raw OCR output for debugging purposes
+            console.log('OCR text:', text);
+
+            // patterns try to capture width × height with optional quantity in several common formats
+            const patterns = [
+                // 30x72-2 or 30×72 – 2 etc.
+                /(\d+(?:\.\d+)?)\s*[x×]\s*(\d+(?:\.\d+)?)(?:\s*[-–]\s*(\d+))?/gi,
+                // 30" x 72" - 2
+                /(\d+(?:\.\d+)?)\s*["\s]*[x×]\s*(\d+(?:\.\d+)?)["\s]*(?:[-–]\s*(\d+))?/gi,
+                // 30 inch x 72 inch - 2
+                /(\d+(?:\.\d+)?)\s*inch\s*[x×]\s*(\d+(?:\.\d+)?)\s*inch(?:\s*[-–]\s*(\d+))?/gi,
+                // width:30 height:72 qty:2 or quantity 2
+                /width\s*:?\s*(\d+(?:\.\d+)?).*?height\s*:?\s*(\d+(?:\.\d+)?)(?:.*?(?:qty|quantity)\s*[:\-]?\s*(\d+))?/gi,
+                // 30x72 qty2 or 30x72 qty 2
+                /(\d+(?:\.\d+)?)\s*[x×]\s*(\d+(?:\.\d+)?)(?:\s*(?:qty|quantity)\s*[:\-]?\s*(\d+))/gi
+            ];
+            
+            patterns.forEach(pattern => {
+                let match;
+                while ((match = pattern.exec(text)) !== null) {
+                    const width = parseFloat(match[1]);
+                    const height = parseFloat(match[2]);
+                    const quantity = parseInt(match[3]) || 1;
+                    
+                    // check reasonable bounds before adding
+                    if (width >= 20 && width <= 50 && height >= 60 && height <= 90) {
+                        dimensions.push({ width, height, quantity });
+                    }
+                }
+            });
+            
+            // dedupe similar entries (ignoring quantity differences for now)
+            return dimensions.filter((dim, index, self) => 
+                index === self.findIndex(d => d.width === dim.width && d.height === dim.height && d.quantity === dim.quantity)
+            );
+        }
+
+        // Improved version of OCR extractor (overrides above)
+        function extractDimensionsFromText(text) {
+            const dimensions = [];
+            console.log('OCR text (improved):', text);
+
+            // collection of regex patterns with quantity capture
+            const patterns = [
+                /(\d+(?:\.\d+)?)\s*[x×]\s*(\d+(?:\.\d+)?)(?:\s*[-–]\s*(\d+))?/gi,
+                /(\d+(?:\.\d+)?)\s*["\s]*[x×]\s*(\d+(?:\.\d+)?)["\s]*(?:[-–]\s*(\d+))?/gi,
+                /(\d+(?:\.\d+)?)\s*inch\s*[x×]\s*(\d+(?:\.\d+?)?)\s*inch(?:\s*[-–]\s*(\d+))?/gi,
+                /width\s*:?\s*(\d+(?:\.\d+)?).*?height\s*:?\s*(\d+(?:\.\d+)?)(?:.*?(?:qty|quantity)\s*[:\-]?\s*(\d+))?/gi,
+                /(\d+(?:\.\d+)?)\s*[x×]\s*(\d+(?:\.\d+)?)(?:\s*(?:qty|quantity)\s*[:\-]?\s*(\d+))/gi
+            ];
+
+            patterns.forEach(pat => {
+                let m;
+                while ((m = pat.exec(text)) !== null) {
+                    const w = parseFloat(m[1]);
+                    const h = parseFloat(m[2]);
+                    const q = parseInt(m[3]) || 1;
+                    if (w >= 20 && w <= 50 && h >= 60 && h <= 90) {
+                        dimensions.push({ width: w, height: h, quantity: q });
+                    }
+                }
+            });
+
+            // fallback: any three numbers in sequence
+            if (dimensions.length === 0) {
+                const fallback = /(\d{2,3})\D+(\d{2,3})\D+(\d+)/g;
+                let m;
+                while ((m = fallback.exec(text)) !== null) {
+                    const w = parseInt(m[1]);
+                    const h = parseInt(m[2]);
+                    const q = parseInt(m[3]);
+                    if (w >= 20 && w <= 50 && h >= 60 && h <= 90) {
+                        console.log('fallback OCR match', w, h, q);
+                        dimensions.push({ width: w, height: h, quantity: q });
+                    }
+                }
+            }
+
+            return dimensions.filter((dim, idx, arr) =>
+                idx === arr.findIndex(d => d.width === dim.width && d.height === dim.height && d.quantity === dim.quantity)
+            );
+        }
+
+
+        // Toggle order type
+        function toggleOrderType() {
+            orderTypeMode = document.getElementById('orderType').value;
+            const designGroup = document.getElementById('quickDesignGroup');
+            designGroup.style.display = orderTypeMode === 'custom' ? 'block' : 'none';
+            updateOrderDisplay();
+        }
+
+        // Handle quick input
+        function handleQuickInput(input, nextFieldId) {
+            if (input.value.length >= 2 && nextFieldId) {
+                document.getElementById(nextFieldId).focus();
+            }
+        }
+
+        // Handle keydown events
+        function handleQuickKeydown(event, nextFieldId) {
+            if (event.key === 'Enter' || event.key === 'Tab') {
+                event.preventDefault();
+                // if all three inputs have values, add door regardless of nextFieldId
+                const w = document.getElementById('quickWidth').value.trim();
+                const h = document.getElementById('quickHeight').value.trim();
+                const q = document.getElementById('quickQuantity').value.trim();
+                if (w && h && q) {
+                    quickAddDoor();
+                    return;
+                }
+                if (nextFieldId) {
+                    document.getElementById(nextFieldId).focus();
+                }
+            }
+        }
+
+        // Quick add door
+        function quickAddDoor() {
+            const width = parseFloat(document.getElementById('quickWidth').value);
+            const height = parseFloat(document.getElementById('quickHeight').value);
+            const quantity = parseInt(document.getElementById('quickQuantity').value) || 1;
+            const sellingPrice = parseFloat(document.getElementById('quickSellingPrice').value) || 53;
+            const customCharge = parseFloat(document.getElementById('quickCustomCharge').value) || 0;
+            const note = document.getElementById('quickNote').value.trim();
+            const designNumber = orderTypeMode === 'custom' ? document.getElementById('quickDesignNumber').value : null;
+
+            if (!width || !height) {
+                showAlert('Please enter width and height', 'warning');
+                document.getElementById('quickWidth').focus();
+                return;
+            }
+
+            if (width < 20 || width > 50 || height < 60 || height > 90) {
+                showAlert('Width should be 20-50 inches, height 60-90 inches', 'warning');
+                document.getElementById('quickWidth').focus();
+                return;
+            }
+
+            if (orderTypeMode === 'custom' && !designNumber) {
+                showAlert('Please enter design number for custom order', 'warning');
+                document.getElementById('quickWidth').focus();
+                return;
+            }
+
+            addDoorToOrder(width, height, quantity, designNumber, null, customCharge, note, sellingPrice);
+            
+            // Save last selling price to localStorage
+            localStorage.setItem('lastSellingPrice', sellingPrice);
+            
+            // Clear inputs (but keep selling price for next entry)
+            document.getElementById('quickWidth').value = '';
+            document.getElementById('quickHeight').value = '';
+            document.getElementById('quickQuantity').value = '1';
+            document.getElementById('quickCustomCharge').value = '0';
+            document.getElementById('quickNote').value = '';
+            if (orderTypeMode === 'custom') {
+                document.getElementById('quickDesignNumber').value = '';
+            }
+            
+            document.getElementById('quickWidth').focus();
+            updateOrderDisplay();
+            showAlert('Door added successfully!', 'success');
+        }
+
+        // WhatsApp quick entry - auto advance on input
+        function waAutoAdvance(input, nextFieldId) {
+            const value = input.value.trim();
+            
+            // For width and height - advance at 2 characters
+            if (input.id === 'waWidth' || input.id === 'waHeight') {
+                if (value.length >= 2 && nextFieldId) {
+                    const nextField = document.getElementById(nextFieldId);
+                    if (nextField) {
+                        nextField.focus();
+                        nextField.select();
+                    }
+                }
+            }
+            // For quantity, custom charge, and note - just act as passthrough
+            // The onkeydown handler will manage transitions
+        }
+
+        // WhatsApp quick entry - keydown handler for Enter/Tab
+        function waKeydown(event, nextFieldId) {
+            if (event.key === 'Enter' || event.key === 'Tab') {
+                event.preventDefault();
+                if (nextFieldId) {
+                    const nextField = document.getElementById(nextFieldId);
+                    if (nextField) {
+                        nextField.focus();
+                        nextField.select();
+                    }
+                } else {
+                    waAddEntry();
+                }
+            }
+        }
+
+        // WhatsApp quick entry - add door
+        function waAddEntry() {
+            const width = parseInt(document.getElementById('waWidth').value);
+            const height = parseInt(document.getElementById('waHeight').value);
+            const quantity = parseInt(document.getElementById('waQuantity').value) || 1;
+            const sellingPrice = parseFloat(document.getElementById('waSellingPrice').value) || 53;
+            const customCharge = parseFloat(document.getElementById('waCustomCharge').value) || 0;
+            const note = document.getElementById('waNote').value.trim();
+
+            if (!width || !height) {
+                showAlert('Please enter width and height', 'warning');
+                document.getElementById('waWidth').focus();
+                return;
+            }
+
+            if (width < 20 || width > 50 || height < 60 || height > 90) {
+                showAlert('Width should be 20-50 inches, height 60-90 inches', 'warning');
+                document.getElementById('waWidth').focus();
+                return;
+            }
+
+            addDoorToOrder(width, height, quantity, null, null, customCharge, note, sellingPrice);
+            
+            // Save last selling price to localStorage
+            localStorage.setItem('lastSellingPrice', sellingPrice);
+            
+            // Clear inputs and focus back on width (but keep selling price for next entry)
+            document.getElementById('waWidth').value = '';
+            document.getElementById('waHeight').value = '';
+            document.getElementById('waQuantity').value = '1';
+            document.getElementById('waCustomCharge').value = '0';
+            document.getElementById('waNote').value = '';
+            document.getElementById('waWidth').focus();
+            
+            updateOrderDisplay();
+            showAlert(`Added ${width}" × ${height}" × ${quantity} doors!`, 'success');
+        }
+
+        // Parse WhatsApp order (keep for backward compatibility, but not used)
+        function parseWhatsAppOrder() {
+            // This function is deprecated - use waAddEntry instead
+        }
+
+        // Add door to order
+        function addDoorToOrder(width, height, quantity, designNumber = null, imageData = null, customCharge = 0, note = '', sellingPrice = null) {
+            const sqftPerDoor = Math.max(15, (width * height) / 144);
+            const totalSqft = sqftPerDoor * quantity;
+
+            const newItem = {
+                id: Date.now() + Math.random(),
+                width: width,
+                height: height,
+                quantity: quantity,
+                sqftPerDoor: sqftPerDoor,
+                totalSqft: totalSqft,
+                isMinimum: (width * height) / 144 < 15,
+                designNumber: designNumber,
+                imageData: imageData,
+                customCharge: customCharge,
+                note: note,
+                sellingPrice: sellingPrice || 53
+            };
+
+            orderItems.push(newItem);
+        }
+
+        // Edit item
+        function editItem(id) {
+            id = parseFloat(id); // Convert string to number for comparison
+            const item = orderItems.find(item => item.id === id);
+            if (!item) return;
+
+            const itemElement = document.querySelector(`[data-id="${id}"]`);
+            if (itemElement.querySelector('.edit-inputs')) return;
+
+            itemElement.classList.add('edit-mode');
+            
+            // Hide the details when in edit mode
+            const detailsDiv = itemElement.querySelector('.order-item-details');
+            if (detailsDiv) detailsDiv.style.display = 'none';
+            
+            const editInputs = document.createElement('div');
+            editInputs.className = 'edit-inputs';
+            editInputs.innerHTML = `
+                <input type="number" id="edit-width-${id}" value="${item.width}" placeholder="Width" step="0.5" min="20" max="50">
+                <input type="number" id="edit-height-${id}" value="${item.height}" placeholder="Height" step="0.5" min="60" max="90">
+                <input type="number" id="edit-quantity-${id}" value="${item.quantity}" placeholder="Qty" min="1">
+                <input type="number" id="edit-price-${id}" value="${item.sellingPrice || 53}" placeholder="Price/sqft" min="0" step="0.01">
+                <input type="number" id="edit-custom-${id}" value="${item.customCharge || 0}" placeholder="Custom ₹" min="0" step="0.01">
+                <input type="text" id="edit-note-${id}" value="${item.note || ''}" placeholder="Note">
+                ${orderTypeMode === 'custom' ? `<input type="text" id="edit-design-${id}" value="${item.designNumber || ''}" placeholder="Design">` : ''}
+            `;
+            
+            const actionsDiv = itemElement.querySelector('.order-item-actions');
+            actionsDiv.innerHTML = `
+                <button class="btn btn-success btn-small" onclick="saveEdit('${id}')" title="Save changes">
+                    <i class="fas fa-save"></i> Save
+                </button>
+                <button class="btn btn-danger btn-small" onclick="cancelEdit('${id}')" title="Cancel editing">
+                    <i class="fas fa-times"></i> Cancel
+                </button>
+            `;
+            
+            itemElement.appendChild(editInputs);
+        }
+
+        // Save edit
+        function saveEdit(id) {
+            id = parseFloat(id); // Convert string to number for comparison
+            const newWidth = parseFloat(document.getElementById(`edit-width-${id}`).value);
+            const newHeight = parseFloat(document.getElementById(`edit-height-${id}`).value);
+            const newQuantity = parseInt(document.getElementById(`edit-quantity-${id}`).value);
+            const newPrice = parseFloat(document.getElementById(`edit-price-${id}`).value) || 53;
+            const newDesign = orderTypeMode === 'custom' ? document.getElementById(`edit-design-${id}`).value : null;
+            const newCustom = parseFloat(document.getElementById(`edit-custom-${id}`).value) || 0;
+            const newNote = document.getElementById(`edit-note-${id}`).value.trim();
+
+            if (!newWidth || !newHeight || !newQuantity) {
+                showAlert('Please enter valid width, height, and quantity', 'warning');
+                return;
+            }
+
+            if (newWidth < 20 || newWidth > 50 || newHeight < 60 || newHeight > 90) {
+                showAlert('Width should be 20-50 inches, height 60-90 inches', 'warning');
+                return;
+            }
+
+            const itemIndex = orderItems.findIndex(item => item.id == id);
+            if (itemIndex !== -1) {
+                const sqftPerDoor = Math.max(15, (newWidth * newHeight) / 144);
+                orderItems[itemIndex] = {
+                    ...orderItems[itemIndex],
+                    width: newWidth,
+                    height: newHeight,
+                    quantity: newQuantity,
+                    sqftPerDoor: sqftPerDoor,
+                    totalSqft: sqftPerDoor * newQuantity,
+                    isMinimum: (newWidth * newHeight) / 144 < 15,
+                    designNumber: newDesign,
+                    customCharge: newCustom,
+                    note: newNote,
+                    sellingPrice: newPrice
+                };
+                
+                updateOrderDisplay();
+                showAlert('Door updated successfully!', 'success');
+            }
+        }
+
+        // Cancel edit
+        function cancelEdit(id) {
+            id = parseFloat(id); // Convert string to number
+            updateOrderDisplay();
+        }
+
+        // Show image modal
+
+        // Update order display
+        function updateOrderDisplay() {
+            const orderDisplay = document.getElementById('orderDisplay');
+            const costBreakdown = document.getElementById('costBreakdown');
+
+            if (orderItems.length === 0) {
+                orderDisplay.innerHTML = '<div style="text-align: center; color: #64748b; padding: 20px;">No doors added yet. Use image upload, WhatsApp parser, or quick entry above.</div>';
+                costBreakdown.style.display = 'none';
+                return;
+            }
+
+            let orderHTML = '';
+            let totalDoorsCount = 0;
+            orderItems.forEach((item) => {
+                totalDoorsCount += item.quantity;
+                orderHTML += `
+                    <div class="order-item" data-id="${item.id}">
+                        <div class="order-item-details">
+                            <div>
+                                <strong>${item.width}" × ${item.height}"</strong> × ${item.quantity} doors
+                                ${item.designNumber ? `<br><small style="color: #666;">Design: ${item.designNumber}</small>` : ''}
+                                ${item.isMinimum ? '<br><span style="color: #ef4444; font-size: 12px;">(min 15 sqft applied)</span>' : ''}
+                                <br><small style="color: #64748b;">${item.totalSqft.toFixed(1)} sqft total | Price: ₹${item.sellingPrice || 53}/sqft</small>
+                                ${item.customCharge ? `<br><small style="color: #d97706;"><strong>Custom: ₹${item.customCharge}</strong></small>` : ''}
+                                ${item.note ? `<br><small style="color: #059669;"><strong>Note:</strong> ${item.note}</small>` : ''}
+                                ${item.imageData ? '<br><small style="color: #059669;"><i class="fas fa-image"></i> From uploaded image</small>' : ''}
+                            </div>
+                        </div>
+                        <div class="order-item-actions">
+                            <button class="btn btn-warning btn-small" onclick="editItem('${item.id}')" title="Edit door">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn btn-danger btn-small" onclick="removeItem('${item.id}')" title="Remove door">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+            // Add summary with total doors at the top
+            const summaryHTML = `<div style="background: #dbeafe; padding: 15px; border-radius: 8px; margin-bottom: 15px; border-left: 4px solid var(--primary);"><strong style="color: var(--secondary);"><i class="fas fa-cube"></i> Total Doors: ${totalDoorsCount}</strong></div>`;
+            orderDisplay.innerHTML = summaryHTML + orderHTML;
+            calculateCosts();
+        }
+
+        // Update calculations
+        function updateCalculations() {
+            if (orderItems.length > 0) {
+                calculateCosts();
+            }
+        }
+
+        // Calculate costs
+        function calculateCosts() {
+            const doorTypeRate = parseFloat(document.getElementById('doorTypeRate').value) || 53;
+            const sideType = document.getElementById('sideType').value;
+            const laborRateDouble = parseFloat(document.getElementById('laborRateDouble').value) || 100;
+            const laborRateSingle = parseFloat(document.getElementById('laborRateSingle').value) || 70;
+            const loadingUnloadingRate = parseFloat(document.getElementById('loadingUnloadingRate').value) || 5;
+
+            const resinRatePerLiter = parseFloat(document.getElementById('resinRatePerLiter').value) || 25;
+            const cobaltPercentage = parseFloat(document.getElementById('cobaltPercentage').value) || 200;
+            const hardenerPercentage = parseFloat(document.getElementById('hardenerPercentage').value) || 220;
+            const frontPrintRate = parseFloat(document.getElementById('frontPrintRate').value) || 65;
+            const backPaperRate = parseFloat(document.getElementById('backPaperRate').value) || 30;
+
+            const resinDoubleSide = parseFloat(document.getElementById('resinDoubleSide').value) || 3;
+            const resinSingleSide = parseFloat(document.getElementById('resinSingleSide').value) || 1.5;
+
+            let totalSqft = 0;
+            let totalDoors = 0;
+            let totalCustom = 0;
+            let totalSellingPrice = 0;
+
+            orderItems.forEach(item => {
+                const itemPrice = item.sellingPrice || 53;
+                totalSqft += item.totalSqft;
+                totalDoors += item.quantity;
+                totalCustom += (item.customCharge || 0) * item.quantity;
+                totalSellingPrice += (item.totalSqft * itemPrice) + ((item.customCharge || 0) * item.quantity);
+            });
+
+            const doorCost = totalSqft * doorTypeRate;
+            const laborCost = totalDoors * (sideType === 'double' ? laborRateDouble : laborRateSingle);
+            const loadingUnloadingCost = totalDoors * loadingUnloadingRate;
+
+            const resinConsumption = sideType === 'double' ? resinDoubleSide : resinSingleSide;
+            const totalResinLiters = totalDoors * resinConsumption;
+            
+            const resinCost = totalResinLiters * resinRatePerLiter;
+            const cobaltCost = (totalResinLiters * 0.01) * cobaltPercentage;
+            const hardenerCost = (totalResinLiters * 0.02) * hardenerPercentage;
+            const frontPrintCost = totalDoors * frontPrintRate;
+            const backPaperCost = sideType === 'double' ? totalDoors * backPaperRate : 0;
+
+            const materialCost = resinCost + cobaltCost + hardenerCost + frontPrintCost + backPaperCost;
+            const transportationCharges = parseFloat(document.getElementById('transportationCharges').value) || 0;
+            const totalProductionCost = doorCost + laborCost + loadingUnloadingCost + materialCost + transportationCharges;
+            const profit = totalSellingPrice - totalProductionCost;
+
+            const costBreakdown = document.getElementById('costBreakdown');
+            costBreakdown.innerHTML = `
+                <h3 style="color: var(--secondary); margin-bottom: 15px;">Dynamic Cost Breakdown</h3>
+                <div class="cost-item"><span>Total Doors:</span><span>${totalDoors}</span></div>
+                <div class="cost-item"><span>Total Square Feet:</span><span>${totalSqft.toFixed(1)} sqft</span></div>
+                <div class="cost-item"><span>Customization / Other Charges:</span><span>₹${totalCustom.toLocaleString()}</span></div>
+                <div class="cost-item"><span>Door Cost (₹${doorTypeRate}/sqft):</span><span>₹${doorCost.toLocaleString()}</span></div>
+                <div class="cost-item"><span>Labor Cost (${sideType}):</span><span>₹${laborCost.toLocaleString()}</span></div>
+                <div class="cost-item"><span>Loading/Unloading:</span><span>₹${loadingUnloadingCost.toLocaleString()}</span></div>
+                <div class="cost-item"><span>Material Cost:</span><span>₹${materialCost.toLocaleString()}</span></div>
+                <div class="cost-item"><span>Transportation Charges:</span><span>₹${transportationCharges.toLocaleString()}</span></div>
+                <div style="margin: 10px 0; padding: 10px; background: #f0f9ff; border-radius: 6px;">
+                 <div class="cost-item" style="font-size: 12px;"><span>•                      <div class="cost-item" style="font-size: 12px;"><span>• Resin (${resinConsumption}L/door):</span><span>₹${resinCost.toLocaleString()}</span></div>
+                      <div class="cost-item" style="font-size: 12px;"><span>• Cobalt 6% (1% of resin):</span><span>₹${cobaltCost.toLocaleString()}</span></div>
+                      <div class="cost-item" style="font-size: 12px;"><span>• Hardener (2% of resin):</span><span>₹${hardenerCost.toLocaleString()}</span></div>
+                      <div class="cost-item" style="font-size: 12px;"><span>• Front Print:</span><span>₹${frontPrintCost.toLocaleString()}</span></div>
+                      ${sideType === 'double' ? `<div class="cost-item" style="font-size: 12px;"><span>• Back Paper Roll:</span><span>₹${backPaperCost.toLocaleString()}</span></div>` : ''}
+                  </div>
+                  <div class="cost-item total"><span>Total Production Cost:</span><span>₹${totalProductionCost.toLocaleString()}</span></div>
+                  <div class="cost-item selling-price"><span>Total Customer Price:</span><span>₹${totalSellingPrice.toLocaleString()}</span></div>
+                  <div class="cost-item" style="background: ${profit > 0 ? '#d1fae5' : '#fee2e2'}; color: ${profit > 0 ? '#065f46' : '#dc2626'}; padding: 10px; border-radius: 6px; margin-top: 10px; font-weight: 700;">
+                      <span>Profit/Loss:</span><span>₹${profit.toLocaleString()}</span>
+                  </div>
+              `;
+              costBreakdown.style.display = 'block';
+          }
+
+          // Remove item
+          function removeItem(id) {
+              id = parseFloat(id); // Convert string to number for comparison
+              const index = orderItems.findIndex(item => item.id == id);
+              if (index !== -1) {
+                  orderItems.splice(index, 1);
+                  updateOrderDisplay();
+                  showAlert('Door removed from order', 'success');
+              }
+          }
+
+          // Clear order
+          function clearOrder() {
+              if (confirm('Are you sure you want to clear the entire order?')) {
+                  orderItems = [];
+                  updateOrderDisplay();
+                  showAlert('Order cleared successfully', 'success');
+              }
+          }
+
+          // Generate Invoice
+          function generateInvoice() {
+              if (orderItems.length === 0) {
+                  showAlert('Please add at least one door to generate invoice', 'warning');
+                  return;
+              }
+
+              if (!validateCustomerInfo()) return;
+
+              currentOrderType = 'invoice';
+              const invoiceHTML = generateInvoiceHTML();
+              
+              document.getElementById('invoicePreview').innerHTML = invoiceHTML;
+              document.getElementById('invoicePreview').style.display = 'block';
+              document.getElementById('workOrderPreview').style.display = 'none';
+              document.getElementById('previewSection').style.display = 'block';
+              
+              document.getElementById('previewSection').scrollIntoView({ behavior: 'smooth' });
+              showAlert('Professional invoice generated successfully!', 'success');
+          }
+
+          // Generate Work Order
+          function generateWorkOrder() {
+              if (orderItems.length === 0) {
+                  showAlert('Please add at least one door to generate work order', 'warning');
+                  return;
+              }
+
+              if (!validateCustomerInfo()) return;
+
+              currentOrderType = 'workorder';
+              const workOrderHTML = generateWorkOrderHTML();
+              
+              document.getElementById('workOrderPreview').innerHTML = workOrderHTML;
+              document.getElementById('workOrderPreview').style.display = 'block';
+              document.getElementById('invoicePreview').style.display = 'none';
+              document.getElementById('previewSection').style.display = 'block';
+              
+              document.getElementById('previewSection').scrollIntoView({ behavior: 'smooth' });
+              showAlert('Work order generated successfully!', 'success');
+          }
+
+          // Generate Invoice HTML
+          function generateInvoiceHTML() {
+              const customerName = document.getElementById('customerName').value;
+              const customerPhone = document.getElementById('customerPhone').value;
+              const customerAddress = document.getElementById('customerAddress').value;
+              const orderDate = document.getElementById('orderDate').value;
+              const sellingPrice = parseFloat(document.getElementById('sellingPrice').value) || 0;
+              const oldBalance = parseFloat(document.getElementById('oldBalance').value) || 0;
+              const transportationCharges = parseFloat(document.getElementById('transportationCharges').value) || 0;
+              
+              const invoiceNumber = 'VT-' + Date.now().toString().slice(-6);
+              const formattedDate = new Date(orderDate).toLocaleDateString('en-IN');
+              const calculations = calculateFinalCosts();
+
+              return `
+                  <div style="width: 100%; max-width: 900px; margin: 0 auto; padding: 15px; background: white;">
+                      <!-- Header with Company Logo in Center -->
+                      <div style="text-align: center; margin-bottom: 15px; border-bottom: 2px solid var(--primary); padding-bottom: 12px;">
+                          <img class="company-logo" src="logo.png" alt="Company Logo" style="height:50px; margin-bottom: 5px;">
+                          <h1 style="margin: 3px 0; color: var(--secondary); font-size: 22px;">VARIETY TRADERS</h1>
+                          <p style="margin: 2px 0; color: #64748b; font-size: 11px;">Premium Quality Doors | 📍 Bhiwandi | 📞 8691831668</p>
+                      </div>
+
+                      <!-- Company Details (Left) and Customer Details (Right) -->
+                      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 15px; font-size: 12px;">
+                          <!-- Company Details (Left) -->
+                          <div style="background: #f0f9ff; padding: 10px; border-radius: 6px; border-left: 3px solid var(--primary);">
+                              <p style="margin: 2px 0; font-weight: bold; font-size: 12px;">FROM:</p>
+                              <p style="margin: 2px 0;"><strong>Variety Traders</strong></p>
+                              <p style="margin: 2px 0;">Bhiwandi, Maharashtra</p>
+                              <p style="margin: 2px 0;">Inv: ${invoiceNumber} | ${formattedDate}</p>
+                          </div>
+
+                          <!-- Customer Details (Right) -->
+                          <div style="background: #f0fdf4; padding: 10px; border-radius: 6px; border-left: 3px solid var(--success);">
+                              <p style="margin: 2px 0; font-weight: bold; font-size: 12px;">BILL TO:</p>
+                              <p style="margin: 2px 0;"><strong>${customerName}</strong></p>
+                              <p style="margin: 2px 0;">📞 ${customerPhone}</p>
+                              ${customerAddress ? `<p style="margin: 2px 0; font-size: 11px;">📍 ${customerAddress}</p>` : ''}
+                          </div>
+                      </div>
+
+                      <!-- Order Details Table -->
+                      <table style="width: 100%; border-collapse: collapse; margin-bottom: 12px; font-size: 12px;">
+                          <thead>
+                              <tr style="background: var(--primary); color: white;">
+                                  <th style="padding: 8px; border: 1px solid #ddd; text-align: left;">Dimensions</th>
+                                  <th style="padding: 8px; border: 1px solid #ddd; text-align: center;">Quantity</th>
+                                  <th style="padding: 8px; border: 1px solid #ddd; text-align: center;">Sq Ft</th>
+                                  ${orderTypeMode === 'custom' ? '<th style="padding: 8px; border: 1px solid #ddd; text-align: center;">Design No.</th>' : ''}
+                                  <th style="padding: 8px; border: 1px solid #ddd; text-align: right;">Rate</th>
+                                  <th style="padding: 8px; border: 1px solid #ddd; text-align: right;">Custom</th>
+                                  <th style="padding: 8px; border: 1px solid #ddd; text-align: right;">Amount</th>
+                              </tr>
+                          </thead>
+                          <tbody>
+                              ${orderItems.map(item => {
+                                  const itemPrice = item.sellingPrice || 53;
+                                  const amount = item.totalSqft * itemPrice + (item.customCharge || 0) * item.quantity;
+                                  return `
+                                      <tr style="border-bottom: 1px solid #ddd;">
+                                          <td style="padding: 8px; border: 1px solid #ddd;">${item.width}" × ${item.height}"${item.note ? ' - ' + item.note : ''}</td>
+                                          <td style="padding: 8px; border: 1px solid #ddd; text-align: center;">${item.quantity}</td>
+                                          <td style="padding: 8px; border: 1px solid #ddd; text-align: center;">${item.totalSqft.toFixed(1)}</td>
+                                          ${orderTypeMode === 'custom' ? `<td style="padding: 8px; border: 1px solid #ddd; text-align: center;">${item.designNumber || 'N/A'}</td>` : ''}
+                                          <td style="padding: 8px; border: 1px solid #ddd; text-align: right;">₹${itemPrice.toFixed(2)}</td>
+                                          <td style="padding: 8px; border: 1px solid #ddd; text-align: right;">₹${(item.customCharge||0).toFixed(2)}</td>
+                                          <td style="padding: 8px; border: 1px solid #ddd; text-align: right;"><strong>₹${amount.toLocaleString()}</strong></td>
+                                      </tr>
+                                  `;
+                              }).join('')}
+                          </tbody>
+                      </table>
+
+                      <!-- Order Summary (Right Aligned) -->
+                      <div style="display: grid; grid-template-columns: 1fr 280px; gap: 12px; margin-bottom: 12px; font-size: 11px;">
+                          <div></div>
+                          <div style="background: #f8fafc; padding: 10px; border-radius: 6px; border: 2px solid var(--primary);">
+                              <div style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #ddd;">
+                                  <span>Total Doors:</span>
+                                  <strong>${calculations.totalDoors}</strong>
+                              </div>
+                              <div style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #ddd;">
+                                  <span>Total Sq Ft:</span>
+                                  <strong>${calculations.totalSqft.toFixed(1)}</strong>
+                              </div>
+                              <div style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #ddd;">
+                                  <span>Order Amount:</span>
+                                  <strong>₹${calculations.totalSellingPrice.toLocaleString()}</strong>
+                              </div>
+                              ${transportationCharges > 0 ? `
+                              <div style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #ddd; color: var(--warning);">
+                                  <span>Transportation:</span>
+                                  <strong>+ ₹${transportationCharges.toLocaleString()}</strong>
+                              </div>
+                              ` : ''}
+                              ${oldBalance > 0 ? `
+                              <div style="display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px solid #ddd; color: var(--danger);">
+                                  <span>Old Balance:</span>
+                                  <strong>+ ₹${oldBalance.toLocaleString()}</strong>
+                              </div>
+                              ` : ''}
+                              <div style="display: flex; justify-content: space-between; padding: 6px 0; margin-top: 6px; font-size: 13px; color: var(--primary); font-weight: bold; border-top: 2px solid var(--primary);">
+                                  <span>TOTAL:</span>
+                                  <span>₹${(calculations.totalSellingPrice + transportationCharges + oldBalance).toLocaleString()}</span>
+                              </div>
+                          </div>
+                      </div>
+
+                      <!-- Payment Terms -->
+                      <div style="background: #fffbeb; padding: 10px; border-radius: 6px; margin-bottom: 12px; border-left: 3px solid var(--warning); font-size: 11px;">
+                          <p style="margin: 3px 0; font-weight: bold;">Payment Terms:</p>
+                          <p style="font-size: 10px; color: #64748b; margin: 3px 0;">
+                              • 50% advance payment required &nbsp; • Balance on delivery<br>
+                              • Delivery in 7-10 working days &nbsp; • Quality guaranteed
+                          </p>
+                      </div>
+
+                      <!-- Footer -->
+                      <div style="text-align: center; padding-top: 10px; border-top: 1px solid #ddd; color: #64748b; font-size: 10px;">
+                          <p><strong>Thank you for choosing Variety Traders!</strong></p>
+                          <p>For queries: 8691831668 | Computer generated invoice. No signature required.</p>
+                      </div>
+                  </div>
+              `;
+          }
+
+          // Generate Work Order HTML
+          function generateWorkOrderHTML() {
+              const customerName = document.getElementById('customerName').value;
+              const orderDate = document.getElementById('orderDate').value;
+              const sideType = document.getElementById('sideType').value;
+              
+              const workOrderNumber = 'WO-' + Date.now().toString().slice(-6);
+              const formattedDate = new Date(orderDate).toLocaleDateString('en-IN');
+              const calculations = calculateFinalCosts();
+
+              const resinDoubleSide = parseFloat(document.getElementById('resinDoubleSide').value) || 3;
+              const resinSingleSide = parseFloat(document.getElementById('resinSingleSide').value) || 1.5;
+              const resinConsumption = sideType === 'double' ? resinDoubleSide : resinSingleSide;
+
+              return `
+                  <div class="invoice-header">
+                      <div class="company-info">
+                          <img class="company-logo" src="logo.png" alt="Company Logo" style="height:40px; vertical-align:middle; margin-right:8px;">
+                          <div class="company-name">
+                              <span>Variety Traders - Work Order</span>
+                          </div>
+                          <div class="company-tagline">Production Department</div>
+                      </div>
+                      <div class="invoice-meta">
+                          <div class="invoice-number">Work Order #${workOrderNumber}</div>
+                          <div><strong>Date:</strong> ${formattedDate}</div>
+                          <div><strong>Customer:</strong> ${customerName}</div>
+                          <div><strong>Priority:</strong> <span style="color: var(--warning);">Normal</span></div>
+                      </div>
+                  </div>
+
+                  <div class="work-order-section">
+                      <div class="work-order-title">
+                          <i class="fas fa-clipboard-list"></i>
+                          Door Specifications
+                      </div>
+                      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                          <div><strong>Order Type:</strong> ${orderTypeMode.toUpperCase()}</div>
+                          <div><strong>Sides:</strong> ${sideType.toUpperCase()}</div>
+                          <div><strong>Total Doors:</strong> ${calculations.totalDoors}</div>
+                          <div><strong>Total Sq Ft:</strong> ${calculations.totalSqft.toFixed(1)}</div>
+                      </div>
+                  </div>
+
+                  <table class="invoice-table">
+                      <thead>
+                          <tr>
+                              <th>Dimensions</th>
+                              <th>Quantity</th>
+                              <th>Sq Ft</th>
+                              ${orderTypeMode === 'custom' ? '<th>Design No.</th>' : ''}
+                              <th>Status</th>
+                              <th>Notes</th>
+                          </tr>
+                      </thead>
+                      <tbody>
+                          ${orderItems.map(item => `
+                              <tr>
+                                  <td>${item.width}" × ${item.height}"</td>
+                                  <td>${item.quantity}</td>
+                                  <td>${item.totalSqft.toFixed(1)}</td>
+                                  ${orderTypeMode === 'custom' ? `<td>${item.designNumber || 'N/A'}</td>` : ''}
+                                  <td style="color: var(--warning);">Pending</td>
+                                  <td>${item.note ? `${item.note}${item.customCharge ? ` (+₹${item.customCharge})` : ''}` : '-'}</td>
+                              </tr>
+                          `).join('')}
+                      </tbody>
+                  </table>
+
+                  <div class="work-order-section">
+                      <div class="work-order-title">
+                          <i class="fas fa-tools"></i>
+                          Material Requirements
+                      </div>
+                      <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 10px; font-size: 14px;">
+                          <div>• Resin: ${(calculations.totalDoors * resinConsumption).toFixed(2)}L (${resinConsumption}L per door)</div>
+                          <div>• Cobalt 6%: ${(calculations.totalDoors * resinConsumption * 0.01).toFixed(2)}L (1% of resin)</div>
+                          <div>• Hardener: ${(calculations.totalDoors * resinConsumption * 0.02).toFixed(2)}L (2% of resin)</div>
+                          <div>• Front Print: ${calculations.totalDoors} sheets</div>
+                          ${sideType === 'double' ? `<div>• Back Paper Roll: ${calculations.totalDoors} sheets</div>` : ''}
+                      </div>
+                  </div>
+
+                  <div class="work-order-section">
+                      <div class="work-order-title">
+                          <i class="fas fa-list-ol"></i>
+                          Production Steps
+                      </div>
+                      <ol style="font-size: 14px; line-height: 1.8;">
+                          <li>Prepare flush doors and check dimensions</li>
+                          <li>Surface cleaning and preparation</li>
+                          <li>Apply primer if required</li>
+                          <li>Mix resin with cobalt 6% (1%) and hardener (2%)</li>
+                          <li>Apply lamination paper with resin (${sideType} side)</li>
+                          ${sideType === 'double' ? '<li>Apply back side paper roll</li>' : ''}
+                          <li>Press and cure properly</li>
+                          <li>Quality check and finishing</li>
+                          <li>Final inspection and packaging</li>
+                      </ol>
+                  </div>
+
+                  <div style="margin-top: 30px; display: flex; justify-content: space-between; border-top: 2px solid #e2e8f0; padding-top: 20px;">
+                      <div>
+                          <strong>Prepared by:</strong><br>
+                          <div style="margin-top: 30px; border-bottom: 1px solid #000; width: 150px;"></div>
+                          <small>Production Manager</small>
+                      </div>
+                      <div>
+                          <strong>Completed by:</strong><br>
+                          <div style="margin-top: 30px; border-bottom: 1px solid #000; width: 150px;"></div>
+                          <small>Worker Signature</small>
+                      </div>
+                      <div>
+                          <strong>Quality Check:</strong><br>
+                          <div style="margin-top: 30px; border-bottom: 1px solid #000; width: 150px;"></div>
+                          <small>QC Inspector</small>
+                      </div>
+                  </div>
+              `;
+          }
+
+          // Calculate final costs
+          function calculateFinalCosts() {
+              let totalSqft = 0;
+              let totalDoors = 0;
+              let totalCustom = 0;
+              let totalSellingPrice = 0;
+
+              orderItems.forEach(item => {
+                  const itemPrice = item.sellingPrice || 53;
+                  totalSqft += item.totalSqft;
+                  totalDoors += item.quantity;
+                  totalCustom += (item.customCharge || 0) * item.quantity;
+                  totalSellingPrice += (item.totalSqft * itemPrice) + ((item.customCharge || 0) * item.quantity);
+              });
+
+              const transportationCharges = parseFloat(document.getElementById('transportationCharges').value) || 0;
+              const oldBalance = parseFloat(document.getElementById('oldBalance').value) || 0;
+
+              return { totalSqft, totalDoors, totalCustom, totalSellingPrice, transportationCharges, oldBalance };
+          }
+
+          // Validate customer info
+          function validateCustomerInfo() {
+              const customerName = document.getElementById('customerName').value.trim();
+              const customerPhone = document.getElementById('customerPhone').value.trim();
+
+              if (!customerName || !customerPhone) {
+                  showAlert('Please enter customer name and phone number', 'warning');
+                  return false;
+              }
+              return true;
+          }
+
+          // Print document
+          function printDocument() {
+              window.print();
+          }
+
+          // Download PDF
+          function downloadPDF() {
+              const customerName = document.getElementById('customerName').value || 'Customer';
+              const type = currentOrderType === 'invoice' ? 'Invoice' : 'WorkOrder';
+              const filename = `VarietyTraders_${type}_${customerName}_${Date.now()}.pdf`;
+              
+              const element = currentOrderType === 'invoice' ? 
+                  document.getElementById('invoicePreview') : 
+                  document.getElementById('workOrderPreview');
+              
+              html2canvas(element, {
+                  scale: 2,
+                  useCORS: true,
+                  allowTaint: true,
+                  backgroundColor: '#ffffff'
+              }).then(canvas => {
+                  const { jsPDF } = window.jspdf;
+                  const pdf = new jsPDF('p', 'mm', 'a4');
+                  
+                  const imgData = canvas.toDataURL('image/png');
+                  const imgWidth = 210;
+                  const pageHeight = 295;
+                  const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                  let heightLeft = imgHeight;
+                  
+                  let position = 0;
+                  
+                  pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                  heightLeft -= pageHeight;
+                  
+                  while (heightLeft >= 0) {
+                      position = heightLeft - imgHeight;
+                      pdf.addPage();
+                      pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
+                      heightLeft -= pageHeight;
+                  }
+                  
+                  pdf.save(filename);
+                  showAlert('PDF downloaded successfully!', 'success');
+              }).catch(error => {
+                  console.error('Error generating PDF:', error);
+                  showAlert('Error generating PDF. Please try using the print function.', 'warning');
+              });
+          }
+
+          // Download as JPEG (A4 size)
+          function downloadJPEG() {
+              const customerName = document.getElementById('customerName').value || 'Customer';
+              const type = currentOrderType === 'invoice' ? 'Invoice' : 'WorkOrder';
+              const filename = `VarietyTraders_${type}_${customerName}_${Date.now()}.jpg`;
+              
+              const element = currentOrderType === 'invoice' ? 
+                  document.getElementById('invoicePreview') : 
+                  document.getElementById('workOrderPreview');
+              
+              // A4 dimensions: 210mm × 297mm at 96 DPI = 794px × 1123px, at 300 DPI = 2480px × 3508px
+              const dpi = 150; // Use 150 DPI for good quality
+              const a4WidthMm = 210;
+              const a4HeightMm = 297;
+              const pxPerMm = dpi / 25.4;
+              const a4Width = a4WidthMm * pxPerMm;
+              const a4Height = a4HeightMm * pxPerMm;
+              
+              html2canvas(element, {
+                  scale: 2,
+                  useCORS: true,
+                  allowTaint: true,
+                  backgroundColor: '#ffffff',
+                  width: Math.round(a4Width),
+                  windowHeight: Math.round(a4Height * 3) // Allow room for longer content
+              }).then(canvas => {
+                  // Use actual canvas dimensions - don't crop, capture everything rendered
+                  const actualWidth = canvas.width;
+                  const actualHeight = canvas.height;
+                  
+                  // Convert to JPEG with actual size (no cropping)
+                  canvas.toBlob((blob) => {
+                      const url = URL.createObjectURL(blob);
+                      const link = document.createElement('a');
+                      link.href = url;
+                      link.download = filename;
+                      document.body.appendChild(link);
+                      link.click();
+                      document.body.removeChild(link);
+                      URL.revokeObjectURL(url);
+                      showAlert('JPEG downloaded successfully! You can now share it on WhatsApp.', 'success');
+                  }, 'image/jpeg', 0.95); // 95% quality
+              }).catch(error => {
+                  console.error('Error generating JPEG:', error);
+                  showAlert('Error generating JPEG. Please try using the print function.', 'warning');
+              });
+          }
+
+          // Share on WhatsApp
+          function shareWhatsApp() {
+              const customerName = document.getElementById('customerName').value || 'Customer';
+              const sellingPrice = parseFloat(document.getElementById('sellingPrice').value) || 0;
+              const calculations = calculateFinalCosts();
+              
+              const message = `🏠 *Variety Traders - Door Order*\n\n` +
+                  `Customer: ${customerName}\n` +
+                  `Order Type: ${orderTypeMode.toUpperCase()}\n` +
+                  `Total Doors: ${calculations.totalDoors}\n` +
+                  `Total Sqft: ${calculations.totalSqft.toFixed(1)}\n` +
+                  `Rate: ₹${sellingPrice}/sqft\n` +
+                  `Total Amount: ₹${calculations.totalSellingPrice.toLocaleString()}\n\n` +
+                  `Order Details:\n` +
+                  orderItems.map(item => {
+                      let line = `• ${item.width}"×${item.height}" × ${item.quantity} doors`;
+                      if (item.designNumber) line += ` (${item.designNumber})`;
+                      if (item.customCharge) line += ` +₹${item.customCharge}`;
+                      if (item.note) line += ` [${item.note}]`;
+                      return line;
+                  }).join('\n') +
+                  `\n\nThank you for choosing Variety Traders! 🚪`;
+              
+              const encodedMessage = encodeURIComponent(message);
+              const whatsappUrl = `https://wa.me/?text=${encodedMessage}`;
+              
+              window.open(whatsappUrl, '_blank');
+          }
+
+          // Show alert
+          function showAlert(message, type) {
+              // Remove existing alerts
+              const existingAlerts = document.querySelectorAll('.alert');
+              existingAlerts.forEach(alert => alert.remove());
+
+              const alertDiv = document.createElement('div');
+              alertDiv.className = `alert alert-${type}`;
+              alertDiv.innerHTML = `
+                  <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'warning' ? 'exclamation-triangle' : 'exclamation-circle'}"></i>
+                  ${message}
+              `;
+              
+              document.body.appendChild(alertDiv);
+              
+              setTimeout(() => {
+                  if (alertDiv.parentNode) {
+                      alertDiv.remove();
+                  }
+              }, 4000);
+          }
+
+          // Close modal when clicking outside
+          window.onclick = function(event) {
+              const modal = document.getElementById('imageModal');
+              if (event.target === modal) {
+                  closeImageModal();
+              }
+          }
+      </script>
+  </body>
+  </html>
